@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIMAL BEAUTY</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>RIMAL BEAUTY</h1>
+    <p>Elegance • Beauty • Confidence</p>
+</header>
+
+<nav>
+    <a href="#">Accueil</a>
+    <a href="#products">Produits</a>
+    <a href="#contact">Contact</a>
+</nav>
+
+<section class="hero">
+    <h2>Discover Your Beauty</h2>
+    <p>Bienvenue chez RIMAL BEAUTY</p>
+    <button type="button" onclick="location.href='#products'">
+        Découvrir
+    </button>
+</section>
+
+<input id="search" type="search" placeholder="ابحث عن منتوج..." style="display:block;width:90%;max-width:400px;margin:20px auto;padding:10px;border-radius:8px;border:1px solid #ccc;">
+
+<section class="products" id="products">
+    <h2>Nos Produits</h2>
+
+    <div class="product">
+        <h3>Parfum</h3>
+        <p>Elegance in every drop.</p>
+    </div>
+
+    <div class="product">
+        <h3>Beauty</h3>
+        <p>Discover your style.</p>
+    </div>
+
+    <div class="product">
+        <h3>Collection</h3>
+        <p>Simple and elegant.</p>
+    </div>
+</section>
+
+<footer id="contact">
+    <p>© 2026 RIMAL BEAUTY</p>
+    <p>All rights reserved.</p>
+</footer>
+
+<!-- زر السلة الفوق كأيقونة -->
+<button id="cart-btn" class="cart-btn" type="button" onclick="openCart()" aria-label="سلة الطلبات">
+    🛒 <span id="cart-count">0</span>
+</button>
+
+<!-- نافذة السلة (Drawer مخبية حتى تبرك على الأيقونة) -->
+<aside id="cart-modal" class="cart-drawer" aria-hidden="true">
+    <button type="button" class="close-btn" onclick="closeCart()" aria-label="إغلاق">&times;</button>
+    <h3>سلة الطلبات</h3>
+
+    <div id="cart-items">السلة فارغة حالياً</div>
+    <p id="cart-total">المجموع: 0.00 DH</p>
+
+    <hr>
+    <h4>معلومات الطلب</h4>
+    <input type="text" id="cust-name" placeholder="الاسم الكامل">
+    <input type="tel" id="cust-phone" placeholder="رقم الهاتف">
+    <input type="text" id="cust-city" placeholder="المدينة">
+    <input type="text" id="address" placeholder="العنوان">
+    <button id="submit-order-btn" type="button" onclick="submitOrder()">تأكيد الطلب</button>
+    <p id="order-status"></p>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
