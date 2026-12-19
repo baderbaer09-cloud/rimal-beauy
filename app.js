@@ -232,7 +232,7 @@ async function submitOrder() {
     order_id: order.id,
     product_id: i.id,
     quantity: i.qty,
-    price: i.price,
+    unit_price: i.price,
   }));
 
   const { error: itemsError } = await db
