@@ -247,3 +247,6 @@ input, select, textarea, button { max-width: 100%; font-size: 16px; }
   object-fit: cover;
   border-radius: 8px;
 }
+.product { display: flex; flex-direction: column; }
+.product button { margin-top: auto; }
+.product img { object-fit: contain; background: #fff; }
