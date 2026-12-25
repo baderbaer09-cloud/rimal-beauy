@@ -1,5 +1,25 @@
+// =====================================================
+// RIMAL BEAUTY - app.js (نسخة مصححة)
+// لا تبدل أسماء الـ id في index.html
+// =====================================================
+
 let products = [];
 let cart = [];
+let isSubmitting = false;
+
+// ---------- أدوات مساعدة ----------
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatPrice(n) {
+  return `${Number(n || 0).toFixed(2)} DH`;
+}
 
 // التقاط عميل Supabase أياً كان اسمه في supabase.js
 function getSupabaseClient() {
@@ -15,35 +35,44 @@ function getSupabaseClient() {
   return null;
 }
 
-// تحميل المنتجات من Supabase
+// ---------- المنتجات ----------
 async function loadProducts() {
   const container = document.getElementById("products");
+  if (!container) return;
+
   const db = getSupabaseClient();
-  if (!container || !db) return;
-
-  const { data, error } = await db
-    .from("products")
-    .select("*")
-    .eq("active", true);
-
-  if (error) {
-    console.error("Error loading products:", error);
+  if (!db) {
+    container.innerHTML = `<h2 class="section-title">Nos Produits</h2><p>تعذر الاتصال بقاعدة البيانات.</p>`;
     return;
   }
 
-  products = data || [];
-  renderProducts(products);
+  container.innerHTML = `<h2 class="section-title">Nos Produits</h2><p>جاري تحميل المنتجات...</p>`;
+
+  try {
+    const { data, error } = await db
+      .from("products")
+      .select("*")
+      .eq("active", true)
+      .order("id", { ascending: true });
+
+    if (error) throw error;
+
+    products = data || [];
+    renderProducts(products);
+  } catch (err) {
+    console.error("Error loading products:", err);
+    container.innerHTML = `<h2 class="section-title">Nos Produits</h2><p>تعذر تحميل المنتجات، حاول مرة أخرى لاحقاً.</p>`;
+  }
 }
 
-// عرض المنتجات مع الصورة
 function renderProducts(list) {
   const container = document.getElementById("products");
   if (!container) return;
 
-  container.innerHTML = `<h2>Nos Produits</h2>`;
+  container.innerHTML = `<h2 class="section-title">Nos Produits</h2>`;
 
   if (!list.length) {
-    container.innerHTML += `<p>لا توجد منتجات متاحة حالياً.</p>`;
+    container.insertAdjacentHTML("beforeend", `<p>لا توجد منتجات متاحة حالياً.</p>`);
     return;
   }
 
@@ -53,35 +82,21 @@ function renderProducts(list) {
     card.className = "product";
 
     const imgHtml = imgUrl
-      ? `<img src="${imgUrl}" alt="${p.name ?? "Produit"}" style="width:100%;height:180px;object-fit:cover;border-radius:8px;margin-bottom:10px;" onerror="this.remove()">`
+      ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name ?? "Produit")}" loading="lazy" onerror="this.remove()">`
       : "";
 
     card.innerHTML = `
       ${imgHtml}
-      <h3>${p.name ?? "Produit"}</h3>
-      <p>${p.description ?? ""}</p>
-      <p><strong>${Number(p.price || 0).toFixed(2)} DH</strong></p>
-      <button type="button" onclick="addToCart('${p.id}')">أضف إلى السلة</button>
+      <h3>${escapeHtml(p.name ?? "Produit")}</h3>
+      <p>${escapeHtml(p.description ?? "")}</p>
+      <p><strong>${formatPrice(p.price)}</strong></p>
+      <button type="button" data-add="${escapeHtml(p.id)}">أضف إلى السلة</button>
     `;
     container.appendChild(card);
   });
 }
 
-// البحث في المنتجات
-const searchInput = document.getElementById("search");
-if (searchInput) {
-  searchInput.addEventListener("input", (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    const filtered = products.filter(
-      (p) =>
-        (p.name || "").toLowerCase().includes(q) ||
-        (p.description || "").toLowerCase().includes(q)
-    );
-    renderProducts(filtered);
-  });
-}
-
-// إضافة منتج للسلة
+// ---------- السلة ----------
 function addToCart(productId) {
   const product = products.find((p) => String(p.id) === String(productId));
   if (!product) return;
@@ -102,7 +117,6 @@ function addToCart(productId) {
   openCart();
 }
 
-// تغيير الكمية أو الحذف
 function changeQty(productId, delta) {
   const item = cart.find((i) => String(i.id) === String(productId));
   if (!item) return;
@@ -114,7 +128,6 @@ function changeQty(productId, delta) {
   renderCart();
 }
 
-// عرض محتوى السلة
 function renderCart() {
   const countEl = document.getElementById("cart-count");
   const itemsEl = document.getElementById("cart-items");
@@ -124,7 +137,7 @@ function renderCart() {
   const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
   if (countEl) countEl.textContent = totalQty;
-  if (totalEl) totalEl.textContent = `المجموع: ${totalPrice.toFixed(2)} DH`;
+  if (totalEl) totalEl.textContent = `المجموع: ${formatPrice(totalPrice)}`;
 
   if (!itemsEl) return;
 
@@ -138,13 +151,13 @@ function renderCart() {
       (i) => `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #eee;">
         <div>
-          <strong>${i.name}</strong><br>
-          <small>${(i.price * i.qty).toFixed(2)} DH</small>
+          <strong>${escapeHtml(i.name)}</strong><br>
+          <small>${formatPrice(i.price * i.qty)}</small>
         </div>
         <div style="display:flex;gap:5px;align-items:center;">
-          <button type="button" onclick="changeQty('${i.id}', -1)" style="padding:4px 9px;">-</button>
+          <button type="button" data-qty="-1" data-id="${escapeHtml(i.id)}" style="padding:4px 9px;">-</button>
           <span>${i.qty}</span>
-          <button type="button" onclick="changeQty('${i.id}', 1)" style="padding:4px 9px;">+</button>
+          <button type="button" data-qty="1" data-id="${escapeHtml(i.id)}" style="padding:4px 9px;">+</button>
         </div>
       </div>
     `
@@ -173,14 +186,19 @@ function closeCart() {
   }, 300);
 }
 
-// إرسال الطلب إلى Supabase
+// ---------- إرسال الطلب ----------
 async function submitOrder() {
+  if (isSubmitting) return;
+
   const statusEl = document.getElementById("order-status");
   const btn = document.getElementById("submit-order-btn");
-  const db = getSupabaseClient();
+  const setStatus = (msg) => {
+    if (statusEl) statusEl.textContent = msg;
+  };
 
+  const db = getSupabaseClient();
   if (!db) {
-    if (statusEl) statusEl.textContent = "تعذر الاتصال بقاعدة البيانات.";
+    setStatus("تعذر الاتصال بقاعدة البيانات.");
     return;
   }
 
@@ -190,72 +208,114 @@ async function submitOrder() {
   const address = document.getElementById("address")?.value.trim();
 
   if (!cart.length) {
-    if (statusEl) statusEl.textContent = "السلة فارغة.";
+    setStatus("السلة فارغة.");
     return;
   }
 
   if (!customer_name || !phone || !city) {
-    if (statusEl) statusEl.textContent = "المرجو ملء الاسم والهاتف والمدينة.";
+    setStatus("المرجو ملء الاسم والهاتف والمدينة.");
+    return;
+  }
+
+  if (!/^[0-9+\s]{8,15}$/.test(phone)) {
+    setStatus("رقم الهاتف غير صحيح.");
     return;
   }
 
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
+  isSubmitting = true;
   if (btn) btn.disabled = true;
-  if (statusEl) statusEl.textContent = "جاري إرسال الطلب...";
+  setStatus("جاري إرسال الطلب...");
 
-  const { data: order, error: orderError } = await db
-    .from("orders")
-    .insert([
-      {
-        customer_name,
-        phone,
-        city,
-        address: address || null,
-        total,
-        status: "pending",
-      },
-    ])
-    .select()
-    .single();
+  try {
+    const { data: order, error: orderError } = await db
+      .from("orders")
+      .insert([
+        {
+          customer_name,
+          phone,
+          city,
+          address: address || city,
+          total,
+        },
+      ])
+      .select()
+      .single();
 
-  if (orderError || !order) {
-    console.error("Order error:", orderError);
-    if (statusEl) {
-      statusEl.textContent = `وقع خطأ أثناء تسجيل الطلب: ${orderError?.message || ""}`;
+    if (orderError || !order) {
+      console.error("Order error:", orderError);
+      setStatus("وقع خطأ أثناء تسجيل الطلب، حاول مرة أخرى.");
+      return;
     }
-    if (btn) btn.disabled = false;
-    return;
-  }
 
-  const itemsPayload = cart.map((i) => ({
-    order_id: order.id,
-    product_id: i.id,
-    quantity: i.qty,
-    unit_price: i.price,
-  }));
+    const itemsPayload = cart.map((i) => ({
+      order_id: order.id,
+      product_id: i.id,
+      quantity: i.qty,
+      unit_price: i.price,
+    }));
 
-  const { error: itemsError } = await db
-    .from("order_items")
-    .insert(itemsPayload);
+    const { error: itemsError } = await db
+      .from("order_items")
+      .insert(itemsPayload);
 
-  if (itemsError) {
-    console.error("Order items error:", itemsError);
-    if (statusEl) {
-      statusEl.textContent = `تم إنشاء الطلب لكن وقع خطأ في التفاصيل: ${itemsError.message}`;
+    if (itemsError) {
+      console.error("Order items error:", itemsError);
+      setStatus("وقع خطأ أثناء حفظ تفاصيل الطلب، المرجو الاتصال بنا.");
+      return;
     }
-    if (btn) btn.disabled = false;
-    return;
-  }
 
-  cart = [];
-  renderCart();
-  if (statusEl) statusEl.textContent = "تم تأكيد طلبك بنجاح!";
-  if (btn) btn.disabled = false;
+    cart = [];
+    renderCart();
+    ["cust-name", "cust-phone", "cust-city", "address"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    setStatus(`تم تأكيد طلبك بنجاح! (#${order.id})`);
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    setStatus("وقع خطأ غير متوقع، تحقق من الاتصال بالإنترنت.");
+  } finally {
+    isSubmitting = false;
+    if (btn) btn.disabled = false;
+  }
 }
 
-// تشغيل أولي
+// ---------- تشغيل أولي ----------
 document.addEventListener("DOMContentLoaded", () => {
+  // زر "أضف إلى السلة"
+  const productsEl = document.getElementById("products");
+  if (productsEl) {
+    productsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-add]");
+      if (btn) addToCart(btn.dataset.add);
+    });
+  }
+
+  // أزرار + و - داخل السلة
+  const cartItemsEl = document.getElementById("cart-items");
+  if (cartItemsEl) {
+    cartItemsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-qty]");
+      if (btn) changeQty(btn.dataset.id, Number(btn.dataset.qty));
+    });
+  }
+
+  // البحث
+  const searchInput = document.getElementById("search");
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = products.filter(
+        (p) =>
+          (p.name || "").toLowerCase().includes(q) ||
+          (p.description || "").toLowerCase().includes(q)
+      );
+      renderProducts(filtered);
+    });
+  }
+
   renderCart();
   loadProducts();
 });

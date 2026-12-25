@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
     <title>RIMAL BEAUTY</title>
-    <meta name="description" content="اكتشف منتجات RIMAL BEAUTY الأصلية للجمال والعناية. أناقة، جمال وثقة مع أفضل العروض والتوصيل السريع.">
-    <meta name="keywords" content="RIMAL BEAUTY, جمال ريمال, مستحضرات تجميل, عناية بالبشرة, متجر تجميل">
-    <meta property="og:title" content="RIMAL BEAUTY | Elegance • Beauty • Confidence">
-    <meta property="og:description" content="اكتشف تشكيلة منتجات RIMAL BEAUTY للجمال والعناية.">
-    <meta property="og:url" content="https://baderbaer09-cloud.github.io/rimal-beauy/">
+    <meta name="description" content="RIMAL BEAUTY : parfums et produits de beauté. Découvrez nos produits et commandez en ligne facilement.">
+    <meta name="theme-color" content="#17251d">
+    <meta property="og:title" content="RIMAL BEAUTY">
+    <meta property="og:description" content="Elegance • Beauty • Confidence">
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -25,46 +25,32 @@
     <a href="#contact">Contact</a>
 </nav>
 
-<section class="hero">
-    <h2>Discover Your Beauty</h2>
-    <p>Bienvenue chez RIMAL BEAUTY</p>
-    <button type="button" onclick="location.href='#products'">
-        Découvrir
-    </button>
-</section>
+<main>
+    <section class="hero">
+        <h2>Discover Your Beauty</h2>
+        <p>Bienvenue chez RIMAL BEAUTY</p>
+        <button type="button" onclick="location.href='#products'">
+            Découvrir
+        </button>
+    </section>
 
-<input id="search" type="search" placeholder="ابحث عن منتوج..." style="display:block;width:90%;max-width:400px;margin:20px auto;padding:10px;border-radius:8px;border:1px solid #ccc;">
+    <input id="search" type="search" placeholder="ابحث عن منتوج..." aria-label="بحث عن منتوج" autocomplete="off">
 
-<section class="products" id="products">
-    <h2>Nos Produits</h2>
-
-    <div class="product">
-        <h3>Parfum</h3>
-        <p>Elegance in every drop.</p>
-    </div>
-
-    <div class="product">
-        <h3>Beauty</h3>
-        <p>Discover your style.</p>
-    </div>
-
-    <div class="product">
-        <h3>Collection</h3>
-        <p>Simple and elegant.</p>
-    </div>
-</section>
+    <section class="products" id="products">
+        <h2 class="section-title">Nos Produits</h2>
+        <p>جاري تحميل المنتجات...</p>
+    </section>
+</main>
 
 <footer id="contact">
     <p>© 2026 RIMAL BEAUTY</p>
     <p>All rights reserved.</p>
 </footer>
 
-<!-- زر السلة الفوق كأيقونة -->
 <button id="cart-btn" class="cart-btn" type="button" onclick="openCart()" aria-label="سلة الطلبات">
     🛒 <span id="cart-count">0</span>
 </button>
 
-<!-- نافذة السلة (Drawer مخبية حتى تبرك على الأيقونة) -->
 <aside id="cart-modal" class="cart-drawer" aria-hidden="true">
     <button type="button" class="close-btn" onclick="closeCart()" aria-label="إغلاق">&times;</button>
     <h3>سلة الطلبات</h3>
@@ -74,12 +60,12 @@
 
     <hr>
     <h4>معلومات الطلب</h4>
-    <input type="text" id="cust-name" placeholder="الاسم الكامل">
-    <input type="tel" id="cust-phone" placeholder="رقم الهاتف">
-    <input type="text" id="cust-city" placeholder="المدينة">
-    <input type="text" id="address" placeholder="العنوان">
+    <input type="text" id="cust-name" placeholder="الاسم الكامل" aria-label="الاسم الكامل" autocomplete="name" maxlength="80">
+    <input type="tel" id="cust-phone" placeholder="رقم الهاتف" aria-label="رقم الهاتف" autocomplete="tel" inputmode="tel" maxlength="15">
+    <input type="text" id="cust-city" placeholder="المدينة" aria-label="المدينة" autocomplete="address-level2" maxlength="60">
+    <input type="text" id="address" placeholder="العنوان" aria-label="العنوان" autocomplete="street-address" maxlength="150">
     <button id="submit-order-btn" type="button" onclick="submitOrder()">تأكيد الطلب</button>
-    <p id="order-status"></p>
+    <p id="order-status" aria-live="polite"></p>
 </aside>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
